@@ -3,9 +3,10 @@
 #include <math.h>
 
 #include "mlp.h"
+#include "mnist.h"
 
 #define TRAINING_SET_SIZE 100000
-#define BATCH_SIZE 10
+#define BATCH_SIZE 100
 
 float* my_fun(float x, float y, float z) {
     float* result = malloc(sizeof(float) * 2);
@@ -18,10 +19,17 @@ int main(void) {
 
     srand(time(NULL));
 
-    float** input = malloc(sizeof(float*) * TRAINING_SET_SIZE);
-    float** y = malloc(sizeof(float*) * TRAINING_SET_SIZE);
+    uint32_t n, pixels, n_labels;
+    float** input = load_images("data/train-images-idx3-ubyte", &n, &pixels);
+    float** y     = load_labels("data/train-labels-idx1-ubyte", &n_labels);
 
-    for (int i = 0; i < TRAINING_SET_SIZE; i++) {
+    uint16_t sizes[] = {784, 128, 10};
+
+    // float** input = malloc(sizeof(float*) * TRAINING_SET_SIZE);
+    // float** y = malloc(sizeof(float*) * TRAINING_SET_SIZE);
+
+    /*for (int i = 0; i < TRAINING_SET_SIZE; i++)
+    {
 
         float a0 = rand() / (float)RAND_MAX + 1;
         float a1 = rand() / (float)RAND_MAX + 1;
@@ -31,27 +39,48 @@ int main(void) {
         input[i][1] = a1;
         input[i][2] = a2;
         y[i] = my_fun(a0, a1, a2);
-    }
+    }*/
 
-    uint16_t layers = 4;
-    uint16_t sizes[] = {3, 128, 128, 2};
+    uint16_t layers = 3;
+    //uint16_t sizes[] = {3, 128, 128, 2};
 
-    float*** weights = make_weights(layers, sizes, 1);
-    float*** grads = make_weights(layers, sizes, 0);
+    float*** weights = make_weights(layers, sizes, NN_WI_HE);
+    float*** grads = make_weights(layers, sizes, NN_WI_ZERO);
 
     Neuron** net = make_neurons(layers, sizes);
 
     for (int epoch = 0; epoch < 50; epoch++) {
         float total_loss = 0;
-        for (int pattern = 0; pattern < TRAINING_SET_SIZE; pattern++) {
+        int correct = 0;
+        for (int pattern = 0; pattern < n; pattern++) {
             forward_pass(net, input[pattern], weights, layers, sizes);
             backprop(net, y[pattern], weights, grads, layers, sizes);
             if (pattern > 0 && pattern % BATCH_SIZE == 0) {
-                update_weights(weights, grads, layers, sizes, 0.003 / BATCH_SIZE);
+                update_weights(weights, grads, layers, sizes, 0.05 / BATCH_SIZE);
             }
+
+            int num = -1;
+            float max = -1;
+
+            for (int i = 0; i < 10; i++) {
+                float y_i = net[layers - 1][i].f_net;
+
+                if (y_i > max) {
+                    num = i;
+                    max = y_i;
+                }
+            }
+
+            for (int i = 0; i < 10; i++) {
+                if (y[pattern][i] && i == num) {
+                    correct = correct + 1;
+                    break;
+                }
+            }
+
             total_loss = total_loss + loss(y[pattern], net[layers - 1], sizes[layers - 1]);
         }
-        printf("Epoch {%d} Loss {%f}\n", epoch + 1, total_loss);
+        printf("Epoch {%d} Loss {%f} Accuracy {%f}\n", epoch + 1, total_loss / n, (float)correct/n);
     }
 
     return 0;

@@ -4,6 +4,13 @@
 #define HIDDEN_LAYERS_NUM 1
 
 #include <stdlib.h>
+#include <math.h>
+
+enum WEIGHT_INIT {
+    NN_WI_ZERO = 0,
+    NN_WI_RAND = 1,
+    NN_WI_HE = 2
+} typedef WeightInit;
 
 struct NEURON {
     float net;
@@ -12,7 +19,7 @@ struct NEURON {
     float delta;
 } typedef Neuron;
 
-float*** make_weights(uint8_t layers, uint16_t* layer_sizes, uint8_t rand_init);
+float*** make_weights(uint8_t layers, uint16_t* layer_sizes, WeightInit init_type);
 
 Neuron** make_neurons(uint8_t layers, uint16_t* layer_sizes);
 

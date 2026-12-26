@@ -1,5 +1,16 @@
 #include "mlp.h"
 
+float uniform_01() {
+    return ((float)rand() + 1.0) / ((float)RAND_MAX + 2.0);
+}
+
+float rand_normal(float mean, float stddev) {
+    float u1 = uniform_01();
+    float u2 = uniform_01();
+    float z0 = sqrt(-2.0 * log(u1)) * cos(2.0 * M_PI * u2);
+    return mean + stddev * z0;
+}
+
 float relu(float x) {
     if (x < 0) {
         return 0;
@@ -47,14 +58,14 @@ Neuron** make_neurons(uint8_t layers, uint16_t* layer_sizes) {
         *(l + i) = malloc(sizeof(Neuron) * layer_size);
 
         for (int j = 0; j < layer_size; j++) {
-            *(*(l + i) + j) = (Neuron){.0, .0, .0, .0, .0};
+            *(*(l + i) + j) = (Neuron){.0, .0, .0, .0};
         }
     }
 
     return l;
 }
 
-float*** make_weights(uint8_t layers, uint16_t* layer_sizes, uint8_t rand_init) {
+float*** make_weights(uint8_t layers, uint16_t* layer_sizes, WeightInit init_type) {
     
     float*** l = malloc(sizeof(float**) * (layers - 1));
 
@@ -69,11 +80,14 @@ float*** make_weights(uint8_t layers, uint16_t* layer_sizes, uint8_t rand_init) 
             *(w + j) = malloc(sizeof(float) * next_layer_size);
 
             for (int l = 0; l < next_layer_size; l++) {
-                if (rand_init) {
+                if (init_type == NN_WI_RAND) {
                     *(*(w + j) + l) = ((double)rand() - RAND_MAX/2.0) / RAND_MAX;
                 }
-                else {
+                else if (init_type == NN_WI_ZERO) {
                     *(*(w + j) + l) = 0.0;
+                }
+                else if (init_type == NN_WI_HE) {
+                    *(*(w + j) + l) = rand_normal(0.0, sqrt(2.0 / (*(layer_sizes + i))));
                 }
             }
 
