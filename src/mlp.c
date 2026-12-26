@@ -25,12 +25,26 @@ float relu_dx(float x) {
     return 1;
 }
 
+float leaky_relu(float x) {
+    if (x < 0) {
+        return x * 0.01f;
+    }
+    return x;
+}
+
+float leaky_relu_dx(float x) {
+    if (x < 0) {
+        return 0.01f;
+    }
+    return 1;
+}
+
 float activate(float x) {
-    return relu(x);
+    return leaky_relu(x);
 }
 
 float activate_dx(float x) {
-    return relu_dx(x);
+    return leaky_relu_dx(x);
 }
 
 float loss(float* y, Neuron* y_pred, uint16_t size) {
