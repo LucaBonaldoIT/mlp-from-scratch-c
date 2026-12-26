@@ -1,0 +1,5 @@
+build/
+*.o
+*.dSYM/
+data/*
+!data/.gitkeep
