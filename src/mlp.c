@@ -79,6 +79,37 @@ Neuron** make_neurons(uint8_t layers, uint16_t* layer_sizes) {
     return l;
 }
 
+void save_weights(float*** weights, const char* path, uint8_t layers, uint16_t* layer_sizes) {
+    FILE* write_ptr = fopen(path, "wb");
+
+    for (int l = 0; l < layers - 1; l++) {
+        uint16_t current_layer_size = *(layer_sizes + l);
+        uint16_t next_layer_size = *(layer_sizes + l + 1);
+        for (int n = 0; n <= current_layer_size; n++) {
+            fwrite(weights[l][n], sizeof(float), next_layer_size, write_ptr);
+        }
+    }
+
+    fclose(write_ptr);
+}
+
+float*** load_weights(const char* path, uint8_t layers, uint16_t* layer_sizes) {
+    float*** weights = make_weights(layers, layer_sizes, NN_WI_ZERO);
+    FILE* read_ptr = fopen(path, "rb");
+
+    for (int l = 0; l < layers - 1; l++) {
+        uint16_t current_layer_size = *(layer_sizes + l);
+        uint16_t next_layer_size = *(layer_sizes + l + 1);
+        for (int n = 0; n <= current_layer_size; n++) {
+            fread(weights[l][n], sizeof(float), next_layer_size, read_ptr);
+        }
+    }
+
+    fclose(read_ptr);
+
+    return weights;
+}
+
 float*** make_weights(uint8_t layers, uint16_t* layer_sizes, WeightInit init_type) {
     
     float*** l = malloc(sizeof(float**) * (layers - 1));

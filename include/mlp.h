@@ -5,6 +5,7 @@
 
 #include <stdlib.h>
 #include <math.h>
+#include <stdio.h>
 
 enum WEIGHT_INIT {
     NN_WI_ZERO = 0,
@@ -27,4 +28,9 @@ void forward_pass(Neuron** neurons, float* x, float*** weights, uint8_t layers, 
 void backprop(Neuron** neurons, float* y, float*** weights, float*** grads, uint8_t layers, uint16_t* layer_sizes);
 void update_weights(float*** weights, float*** grads, uint8_t layers, uint16_t* layer_sizes, float learning_rate);
 float loss(float* y, Neuron* y_pred, uint16_t size);
+
+void save_weights(float*** weights, const char* path, uint8_t layers, uint16_t* layer_sizes);
+
+float*** load_weights(const char* path, uint8_t layers, uint16_t* layer_sizes);
+
 #endif /* MLP_H */
