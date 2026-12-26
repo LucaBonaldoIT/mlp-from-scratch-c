@@ -3,3 +3,4 @@ build/
 *.dSYM/
 data/*
 !data/.gitkeep
+.DS_Store
